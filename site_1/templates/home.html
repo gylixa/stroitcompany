@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Стоимость{% endblock %}
+
+{% block content %}
+    <div class="pricing-table-wrapper">
+        <h2>Расценки на проекты</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Метраж</th>
+                    <th>Цена</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td>{{ project.name }}</td>
+                    <td>{{ project.area }} м²</td>
+                    <td><span class="price-highlight">{{ project.price }} ₽</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Нет проектов</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

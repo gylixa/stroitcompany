@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block main %}
+<style>
+    .feedback-container {
+        max-width: 600px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feedback-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .feedback-header h1 {
+        color: #2c3e50;
+        font-size: 2rem;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    label {
+        display: block;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .errorlist {
+        color: #e74c3c;
+        font-size: 14px;
+        margin-top: 5px;
+        padding-left: 5px;
+    }
+    
+    .btn-primary {
+        width: 100%;
+        padding: 14px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+    
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+    
+    .success-message {
+        background: #d4edda;
+        color: #155724;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 600;
+    }
+    
+    .feedback-list {
+        margin-top: 40px;
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+    }
+    
+    .feedback-item {
+        background: white;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .feedback-item h3 {
+        color: #2c3e50;
+        margin-top: 0;
+    }
+    
+    .feedback-type {
+        display: inline-block;
+        padding: 4px 10px;
+        background: #e3f2fd;
+        color: #1976d2;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .feedback-footer {
+        display: flex;
+        justify-content: space-between;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 15px;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+    }
+</style>
+
+<div class="feedback-container">
+    <div class="feedback-header">
+        <h1>Обратная связь</h1>
+        <p>Оставьте ваше сообщение, и мы свяжемся с вами в ближайшее время</p>
+    </div>
+    
+    {% if success %}
+    <div class="success-message">
+        Спасибо за ваше сообщение! Мы свяжемся с вами в ближайшее время.
+    </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Имя:</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="errorlist">
+                    {% for error in form.name.errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email:</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="errorlist">
+                    {% for error in form.email.errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.feedback_type.id_for_label }}">Тип сообщения:</label>
+            {{ form.feedback_type }}
+            {% if form.feedback_type.errors %}
+                <div class="errorlist">
+                    {% for error in form.feedback_type.errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.message.id_for_label }}">Сообщение:</label>
+            {{ form.message }}
+            {% if form.message.errors %}
+                <div class="errorlist">
+                    {% for error in form.message.errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <button type="submit" class="btn-primary">Отправить сообщение</button>
+    </form>
+    
+    {% if data_items %}
+    <div class="feedback-list">
+        <h2>Последние сообщения</h2>
+        {% for item in data_items %}
+        <div class="feedback-item">
+            <span class="feedback-type">{{ item.get_feedback_type_display }}</span>
+            <h3>{{ item.name }}</h3>
+            <p><strong>Email:</strong> {{ item.email }}</p>
+            <p>{{ item.message|truncatechars:100 }}</p>
+            <div class="feedback-footer">
+                <span>{{ item.email }}</span>
+                <span>{{ item.id }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

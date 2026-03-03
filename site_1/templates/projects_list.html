@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Проекты и корпуса{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Проекты и корпуса</h1>
+
+    {% for project in projects %}
+    <div class="project-card">
+        <h2 class="project-title">{{ project.name }}</h2>
+        <p class="project-meta"><strong>Город:</strong> {{ project.city }}</p>
+        {% if project.description %}
+            <p class="project-meta"><strong>Описание:</strong> {{ project.description }}</p>
+        {% endif %}
+
+        {% if project.buildings.exists %}
+            <h3>Корпуса:</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Этажи</th>
+                        <th>Квартир</th>
+                        <th>Статус</th>
+                        <th>Материалы</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for building in project.buildings.all %}
+                    <tr>
+                        <td>{{ building.name }}</td>
+                        <td>{{ building.floors }}</td>
+                        <td>{{ building.apartments_count }}</td>
+                        <td>
+                            {% if building.status == 'planned' %}Планируется
+                            {% elif building.status == 'building' %}Строится
+                            {% elif building.status == 'completed' %}Сдан
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if building.materials.exists %}
+                                <div class="materials-list">
+                                    {% for mat in building.materials.all %}
+                                        <span class="material-tag">{{ mat.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="no-data">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="no-data">Корпуса ещё не добавлены.</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="no-data">Проекты не найдены.</p>
+    {% endfor %}
+</div>
+{% endblock %}
